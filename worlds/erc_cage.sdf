@@ -1,0 +1,1108 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <world name="erc_cage">
+    <spherical_coordinates>
+      <surface_model>EARTH_WGS84</surface_model>
+      <world_frame_orientation>ENU</world_frame_orientation>
+      <latitude_deg>30.0444</latitude_deg>
+      <longitude_deg>31.2357</longitude_deg>
+      <elevation>20.0</elevation>
+      <heading_deg>0</heading_deg>
+    </spherical_coordinates>
+    <!-- ERC outdoor v5: shorter probe rear cylinder, marker-safe ground patches, green ArUco boards. -->
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors"><render_engine>ogre2</render_engine></plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+    <plugin filename="gz-sim-air-pressure-system" name="gz::sim::systems::AirPressure"/>
+    <plugin filename="gz-sim-magnetometer-system" name="gz::sim::systems::Magnetometer"/>
+    <plugin filename="gz-sim-navsat-system" name="gz::sim::systems::NavSat"/>
+
+    <gui fullscreen="0">
+      <camera name="top_down_documentation_camera">
+        <pose>0 0 11.5 0 1.5707963 1.5707963</pose>
+        <view_controller>orbit</view_controller>
+        <projection_type>orthographic</projection_type>
+      </camera>
+    </gui>
+
+    <scene>
+      <ambient>0.78 0.82 0.74 1</ambient>
+      <background>0.57 0.73 0.92 1</background>
+      <shadows>true</shadows>
+    </scene>
+
+    <light type="directional" name="outdoor_sunlight">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 8 0 -0.9 0.65</pose>
+      <diffuse>1.0 0.93 0.78 1</diffuse>
+      <specular>0.25 0.25 0.20 1</specular>
+      <direction>-0.32 0.22 -0.92</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <pose>0 0 -0.003 0 0 0</pose>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>50 50</size></plane></geometry>
+          <surface><friction><ode><mu>0.9</mu><mu2>0.9</mu2></ode></friction></surface>
+        </collision>
+        <visual name="grass_background">
+          <geometry><plane><normal>0 0 1</normal><size>50 50</size></plane></geometry>
+          <material>
+            <ambient>0.18 0.28 0.12 1</ambient>
+            <diffuse>0.26 0.42 0.18 1</diffuse>
+            <specular>0.01 0.01 0.01 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="erc_earthy_arena_floor">
+      <static>true</static>
+      <pose>0 0 0.002 0 0 0</pose>
+      <link name="link">
+        <visual name="compact_earth_floor">
+          <geometry><box><size>10.0 10.0 0.004</size></box></geometry>
+          <material>
+            <ambient>0.24 0.33 0.16 1</ambient>
+            <diffuse>0.34 0.48 0.22 1</diffuse>
+            <specular>0.015 0.015 0.015 1</specular>
+          </material>
+        </visual>
+        <visual name="faint_north_south_tape">
+          <pose>0 0 0.006 0 0 0</pose>
+          <geometry><box><size>0.035 10.0 0.004</size></box></geometry>
+          <material>
+            <ambient>0.57 0.50 0.25 1</ambient>
+            <diffuse>0.72 0.64 0.32 1</diffuse>
+            <specular>0.01 0.01 0.01 1</specular>
+          </material>
+        </visual>
+        <visual name="faint_east_west_tape">
+          <pose>0 0 0.007 0 0 0</pose>
+          <geometry><box><size>10.0 0.035 0.004</size></box></geometry>
+          <material>
+            <ambient>0.57 0.50 0.25 1</ambient>
+            <diffuse>0.72 0.64 0.32 1</diffuse>
+            <specular>0.01 0.01 0.01 1</specular>
+          </material>
+        </visual>
+        <visual name="boundary_n"><pose>0 5.0 0.009 0 0 0</pose><geometry><box><size>10.0 0.055 0.006</size></box></geometry><material>
+            <ambient>0.92 0.84 0.45 1</ambient>
+            <diffuse>0.98 0.90 0.50 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material></visual>
+        <visual name="boundary_s"><pose>0 -5.0 0.009 0 0 0</pose><geometry><box><size>10.0 0.055 0.006</size></box></geometry><material>
+            <ambient>0.92 0.84 0.45 1</ambient>
+            <diffuse>0.98 0.90 0.50 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material></visual>
+        <visual name="boundary_e"><pose>5.0 0 0.009 0 0 0</pose><geometry><box><size>0.055 10.0 0.006</size></box></geometry><material>
+            <ambient>0.92 0.84 0.45 1</ambient>
+            <diffuse>0.98 0.90 0.50 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material></visual>
+        <visual name="boundary_w"><pose>-5.0 0 0.009 0 0 0</pose><geometry><box><size>0.055 10.0 0.006</size></box></geometry><material>
+            <ambient>0.92 0.84 0.45 1</ambient>
+            <diffuse>0.98 0.90 0.50 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material></visual>
+      </link>
+    </model>
+
+    <model name="lightweight_ground_details">
+      <static>true</static>
+      <link name="link">
+        <visual name="grass_patch_0">
+          <pose>-3.4 -3.2 0.006 0 0 0.08</pose>
+          <geometry><box><size>1.9 1.15 0.006</size></box></geometry>
+          <material>
+            <ambient>0.18 0.32 0.10 1</ambient>
+            <diffuse>0.25 0.48 0.16 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="grass_patch_1">
+          <pose>2.8 -3.6 0.006 0 0 -0.2</pose>
+          <geometry><box><size>2.2 0.9 0.006</size></box></geometry>
+          <material>
+            <ambient>0.20 0.36 0.12 1</ambient>
+            <diffuse>0.28 0.55 0.18 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="grass_patch_2">
+          <pose>-3.1 2.9 0.006 0 0 0.27</pose>
+          <geometry><box><size>1.7 1.0 0.006</size></box></geometry>
+          <material>
+            <ambient>0.17 0.30 0.10 1</ambient>
+            <diffuse>0.24 0.45 0.16 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="grass_patch_3">
+          <pose>3.2 2.4 0.006 0 0 -0.1</pose>
+          <geometry><box><size>1.6 1.25 0.006</size></box></geometry>
+          <material>
+            <ambient>0.18 0.33 0.10 1</ambient>
+            <diffuse>0.26 0.50 0.17 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="grass_patch_4">
+          <pose>-1.25 -3.85 0.006 0 0 -0.10</pose>
+          <geometry><box><size>2.4 0.75 0.006</size></box></geometry>
+          <material>
+            <ambient>0.19 0.36 0.11 1</ambient>
+            <diffuse>0.28 0.55 0.18 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="grass_patch_5">
+          <pose>1.35 3.70 0.006 0 0 0.18</pose>
+          <geometry><box><size>2.8 0.85 0.006</size></box></geometry>
+          <material>
+            <ambient>0.16 0.31 0.10 1</ambient>
+            <diffuse>0.24 0.49 0.16 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="grass_patch_6">
+          <pose>-4.0 0.65 0.006 0 0 0.25</pose>
+          <geometry><box><size>0.85 2.8 0.006</size></box></geometry>
+          <material>
+            <ambient>0.19 0.34 0.11 1</ambient>
+            <diffuse>0.27 0.52 0.17 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="grass_patch_7">
+          <pose>4.05 -0.55 0.006 0 0 -0.18</pose>
+          <geometry><box><size>0.8 2.6 0.006</size></box></geometry>
+          <material>
+            <ambient>0.17 0.32 0.10 1</ambient>
+            <diffuse>0.25 0.50 0.16 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="grass_patch_8">
+          <pose>-0.95 1.95 0.006 0 0 -0.38</pose>
+          <geometry><box><size>2.2 0.65 0.006</size></box></geometry>
+          <material>
+            <ambient>0.20 0.37 0.12 1</ambient>
+            <diffuse>0.29 0.56 0.18 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="grass_patch_9">
+          <pose>1.55 -1.75 0.006 0 0 0.42</pose>
+          <geometry><box><size>2.0 0.60 0.006</size></box></geometry>
+          <material>
+            <ambient>0.18 0.34 0.11 1</ambient>
+            <diffuse>0.26 0.52 0.17 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="dirt_patch_0">
+          <pose>0.2 -3.0 0.006 0 0 0.2</pose>
+          <geometry><box><size>2.0 0.55 0.006</size></box></geometry>
+          <material>
+            <ambient>0.34 0.24 0.12 1</ambient>
+            <diffuse>0.49 0.36 0.18 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="dirt_patch_1">
+          <pose>-2.5 0.4 0.006 0 0 -0.45</pose>
+          <geometry><box><size>1.5 0.50 0.006</size></box></geometry>
+          <material>
+            <ambient>0.30 0.21 0.10 1</ambient>
+            <diffuse>0.43 0.31 0.15 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="dirt_patch_2">
+          <pose>2.2 0.0 0.006 0 0 0.35</pose>
+          <geometry><box><size>1.8 0.55 0.006</size></box></geometry>
+          <material>
+            <ambient>0.32 0.23 0.11 1</ambient>
+            <diffuse>0.46 0.34 0.16 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="worn_path">
+          <pose>0.3 0.15 0.006 0 0 0.28</pose>
+          <geometry><box><size>5.5 0.22 0.006</size></box></geometry>
+          <material>
+            <ambient>0.38 0.28 0.13 1</ambient>
+            <diffuse>0.56 0.42 0.21 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="outdoor_cage_lightweight">
+      <static>true</static>
+      <link name="link">
+        <collision name="wall_north_collision">
+          <pose>0 5.05 1.55 0 0 0</pose>
+          <geometry><box><size>10.2 0.08 3.1</size></box></geometry>
+        </collision>
+        <collision name="wall_south_collision">
+          <pose>0 -5.05 1.55 0 0 0</pose>
+          <geometry><box><size>10.2 0.08 3.1</size></box></geometry>
+        </collision>
+        <collision name="wall_east_collision">
+          <pose>5.05 0 1.55 0 0 0</pose>
+          <geometry><box><size>0.08 10.2 3.1</size></box></geometry>
+        </collision>
+        <collision name="wall_west_collision">
+          <pose>-5.05 0 1.55 0 0 0</pose>
+          <geometry><box><size>0.08 10.2 3.1</size></box></geometry>
+        </collision>
+        <collision name="ceiling_collision">
+          <pose>0 0 3.12 0 0 0</pose>
+          <geometry><box><size>10.2 10.2 0.05</size></box></geometry>
+        </collision>
+        <visual name="post_-5.1_-5.1">
+          <pose>-5.1 -5.1 1.55 0 0 0</pose>
+          <geometry><box><size>0.12 0.12 3.1</size></box></geometry>
+          <material>
+            <ambient>0.055 0.065 0.055 1</ambient>
+            <diffuse>0.095 0.115 0.095 1</diffuse>
+            <specular>0.18 0.18 0.18 1</specular>
+          </material>
+        </visual>
+        <visual name="post_-5.1_5.1">
+          <pose>-5.1 5.1 1.55 0 0 0</pose>
+          <geometry><box><size>0.12 0.12 3.1</size></box></geometry>
+          <material>
+            <ambient>0.055 0.065 0.055 1</ambient>
+            <diffuse>0.095 0.115 0.095 1</diffuse>
+            <specular>0.18 0.18 0.18 1</specular>
+          </material>
+        </visual>
+        <visual name="post_5.1_-5.1">
+          <pose>5.1 -5.1 1.55 0 0 0</pose>
+          <geometry><box><size>0.12 0.12 3.1</size></box></geometry>
+          <material>
+            <ambient>0.055 0.065 0.055 1</ambient>
+            <diffuse>0.095 0.115 0.095 1</diffuse>
+            <specular>0.18 0.18 0.18 1</specular>
+          </material>
+        </visual>
+        <visual name="post_5.1_5.1">
+          <pose>5.1 5.1 1.55 0 0 0</pose>
+          <geometry><box><size>0.12 0.12 3.1</size></box></geometry>
+          <material>
+            <ambient>0.055 0.065 0.055 1</ambient>
+            <diffuse>0.095 0.115 0.095 1</diffuse>
+            <specular>0.18 0.18 0.18 1</specular>
+          </material>
+        </visual>
+        <visual name="top_beam_n">
+          <pose>0 5.1 3.12 0 0 0</pose>
+          <geometry><box><size>10.3 0.08 0.08</size></box></geometry>
+          <material>
+            <ambient>0.055 0.065 0.055 1</ambient>
+            <diffuse>0.095 0.115 0.095 1</diffuse>
+            <specular>0.18 0.18 0.18 1</specular>
+          </material>
+        </visual>
+        <visual name="top_beam_s">
+          <pose>0 -5.1 3.12 0 0 0</pose>
+          <geometry><box><size>10.3 0.08 0.08</size></box></geometry>
+          <material>
+            <ambient>0.055 0.065 0.055 1</ambient>
+            <diffuse>0.095 0.115 0.095 1</diffuse>
+            <specular>0.18 0.18 0.18 1</specular>
+          </material>
+        </visual>
+        <visual name="top_beam_e">
+          <pose>5.1 0 3.12 0 0 0</pose>
+          <geometry><box><size>0.08 10.3 0.08</size></box></geometry>
+          <material>
+            <ambient>0.055 0.065 0.055 1</ambient>
+            <diffuse>0.095 0.115 0.095 1</diffuse>
+            <specular>0.18 0.18 0.18 1</specular>
+          </material>
+        </visual>
+        <visual name="top_beam_w">
+          <pose>-5.1 0 3.12 0 0 0</pose>
+          <geometry><box><size>0.08 10.3 0.08</size></box></geometry>
+          <material>
+            <ambient>0.055 0.065 0.055 1</ambient>
+            <diffuse>0.095 0.115 0.095 1</diffuse>
+            <specular>0.18 0.18 0.18 1</specular>
+          </material>
+        </visual>
+        <visual name="bottom_beam_n">
+          <pose>0 5.1 0.08 0 0 0</pose>
+          <geometry><box><size>10.3 0.06 0.06</size></box></geometry>
+          <material>
+            <ambient>0.055 0.065 0.055 1</ambient>
+            <diffuse>0.095 0.115 0.095 1</diffuse>
+            <specular>0.18 0.18 0.18 1</specular>
+          </material>
+        </visual>
+        <visual name="bottom_beam_s">
+          <pose>0 -5.1 0.08 0 0 0</pose>
+          <geometry><box><size>10.3 0.06 0.06</size></box></geometry>
+          <material>
+            <ambient>0.055 0.065 0.055 1</ambient>
+            <diffuse>0.095 0.115 0.095 1</diffuse>
+            <specular>0.18 0.18 0.18 1</specular>
+          </material>
+        </visual>
+        <visual name="bottom_beam_e">
+          <pose>5.1 0 0.08 0 0 0</pose>
+          <geometry><box><size>0.06 10.3 0.06</size></box></geometry>
+          <material>
+            <ambient>0.055 0.065 0.055 1</ambient>
+            <diffuse>0.095 0.115 0.095 1</diffuse>
+            <specular>0.18 0.18 0.18 1</specular>
+          </material>
+        </visual>
+        <visual name="bottom_beam_w">
+          <pose>-5.1 0 0.08 0 0 0</pose>
+          <geometry><box><size>0.06 10.3 0.06</size></box></geometry>
+          <material>
+            <ambient>0.055 0.065 0.055 1</ambient>
+            <diffuse>0.095 0.115 0.095 1</diffuse>
+            <specular>0.18 0.18 0.18 1</specular>
+          </material>
+        </visual>
+        <visual name="n_wall_vert_-2.5">
+          <pose>-2.5 5.12 1.55 0 0 0</pose>
+          <geometry><box><size>0.035 0.035 3.0</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="s_wall_vert_-2.5">
+          <pose>-2.5 -5.12 1.55 0 0 0</pose>
+          <geometry><box><size>0.035 0.035 3.0</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="n_wall_vert_0">
+          <pose>0 5.12 1.55 0 0 0</pose>
+          <geometry><box><size>0.035 0.035 3.0</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="s_wall_vert_0">
+          <pose>0 -5.12 1.55 0 0 0</pose>
+          <geometry><box><size>0.035 0.035 3.0</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="n_wall_vert_2.5">
+          <pose>2.5 5.12 1.55 0 0 0</pose>
+          <geometry><box><size>0.035 0.035 3.0</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="s_wall_vert_2.5">
+          <pose>2.5 -5.12 1.55 0 0 0</pose>
+          <geometry><box><size>0.035 0.035 3.0</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="e_wall_vert_-2.5">
+          <pose>5.12 -2.5 1.55 0 0 0</pose>
+          <geometry><box><size>0.035 0.035 3.0</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="w_wall_vert_-2.5">
+          <pose>-5.12 -2.5 1.55 0 0 0</pose>
+          <geometry><box><size>0.035 0.035 3.0</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="e_wall_vert_0">
+          <pose>5.12 0 1.55 0 0 0</pose>
+          <geometry><box><size>0.035 0.035 3.0</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="w_wall_vert_0">
+          <pose>-5.12 0 1.55 0 0 0</pose>
+          <geometry><box><size>0.035 0.035 3.0</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="e_wall_vert_2.5">
+          <pose>5.12 2.5 1.55 0 0 0</pose>
+          <geometry><box><size>0.035 0.035 3.0</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="w_wall_vert_2.5">
+          <pose>-5.12 2.5 1.55 0 0 0</pose>
+          <geometry><box><size>0.035 0.035 3.0</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="n_wall_horiz_0.85">
+          <pose>0 5.13 0.85 0 0 0</pose>
+          <geometry><box><size>10.0 0.025 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="s_wall_horiz_0.85">
+          <pose>0 -5.13 0.85 0 0 0</pose>
+          <geometry><box><size>10.0 0.025 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="e_wall_horiz_0.85">
+          <pose>5.13 0 0.85 0 0 0</pose>
+          <geometry><box><size>0.025 10.0 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="w_wall_horiz_0.85">
+          <pose>-5.13 0 0.85 0 0 0</pose>
+          <geometry><box><size>0.025 10.0 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="n_wall_horiz_1.65">
+          <pose>0 5.13 1.65 0 0 0</pose>
+          <geometry><box><size>10.0 0.025 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="s_wall_horiz_1.65">
+          <pose>0 -5.13 1.65 0 0 0</pose>
+          <geometry><box><size>10.0 0.025 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="e_wall_horiz_1.65">
+          <pose>5.13 0 1.65 0 0 0</pose>
+          <geometry><box><size>0.025 10.0 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="w_wall_horiz_1.65">
+          <pose>-5.13 0 1.65 0 0 0</pose>
+          <geometry><box><size>0.025 10.0 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="n_wall_horiz_2.45">
+          <pose>0 5.13 2.45 0 0 0</pose>
+          <geometry><box><size>10.0 0.025 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="s_wall_horiz_2.45">
+          <pose>0 -5.13 2.45 0 0 0</pose>
+          <geometry><box><size>10.0 0.025 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="e_wall_horiz_2.45">
+          <pose>5.13 0 2.45 0 0 0</pose>
+          <geometry><box><size>0.025 10.0 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="w_wall_horiz_2.45">
+          <pose>-5.13 0 2.45 0 0 0</pose>
+          <geometry><box><size>0.025 10.0 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="top_net_x_-3.4">
+          <pose>-3.4 0 3.14 0 0 0</pose>
+          <geometry><box><size>0.025 10.2 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="top_net_x_-1.7">
+          <pose>-1.7 0 3.14 0 0 0</pose>
+          <geometry><box><size>0.025 10.2 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="top_net_x_0">
+          <pose>0 0 3.14 0 0 0</pose>
+          <geometry><box><size>0.025 10.2 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="top_net_x_1.7">
+          <pose>1.7 0 3.14 0 0 0</pose>
+          <geometry><box><size>0.025 10.2 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="top_net_x_3.4">
+          <pose>3.4 0 3.14 0 0 0</pose>
+          <geometry><box><size>0.025 10.2 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="top_net_y_-3.4">
+          <pose>0 -3.4 3.145 0 0 0</pose>
+          <geometry><box><size>10.2 0.025 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="top_net_y_-1.7">
+          <pose>0 -1.7 3.145 0 0 0</pose>
+          <geometry><box><size>10.2 0.025 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="top_net_y_0">
+          <pose>0 0 3.145 0 0 0</pose>
+          <geometry><box><size>10.2 0.025 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="top_net_y_1.7">
+          <pose>0 1.7 3.145 0 0 0</pose>
+          <geometry><box><size>10.2 0.025 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+        <visual name="top_net_y_3.4">
+          <pose>0 3.4 3.145 0 0 0</pose>
+          <geometry><box><size>10.2 0.025 0.025</size></box></geometry>
+          <material>
+            <ambient>0.02 0.07 0.035 1</ambient>
+            <diffuse>0.03 0.14 0.07 1</diffuse>
+            <specular>0.04 0.04 0.04 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="aruco_102_marker">
+      <static>true</static>
+      <pose>1.5 1.0 0.018 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.920 0.920 0.008</size></box></geometry></collision>
+        <visual name="white_backing_board">
+          <pose>0 0 -0.004 0 0 0</pose>
+          <geometry><box><size>0.920 0.920 0.006</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="aruco_texture">
+          <pose>0 0 0.001 0 0 0</pose>
+          <geometry><box><size>0.820 0.820 0.004</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><specular>0.02 0.02 0.02 1</specular>
+            <pbr><metal><albedo_map>media/textures/aruco_102_bw.png</albedo_map><roughness>0.82</roughness><metalness>0.0</metalness></metal></pbr>
+          </material>
+        </visual>
+                <visual name="ring_n">
+          <pose>0 0.470 0.007 0 0 0</pose>
+          <geometry><box><size>0.940 0.040 0.006</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+                <visual name="ring_s">
+          <pose>0 -0.470 0.007 0 0 0</pose>
+          <geometry><box><size>0.940 0.040 0.006</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+                <visual name="ring_e">
+          <pose>0.470 0 0.007 0 0 0</pose>
+          <geometry><box><size>0.040 0.940 0.006</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+                <visual name="ring_w">
+          <pose>-0.470 0 0.007 0 0 0</pose>
+          <geometry><box><size>0.040 0.940 0.006</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <!-- Start/home ArUco marker: placed under drone spawn at world origin (0, 0). -->
+    <model name="aruco_101_start_marker_under_drone">
+      <static>true</static>
+      <pose>0 0 0.018 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.820 0.820 0.008</size></box></geometry></collision>
+        <visual name="white_backing_board">
+          <pose>0 0 -0.004 0 0 0</pose>
+          <geometry><box><size>0.820 0.820 0.006</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+        <visual name="aruco_texture">
+          <pose>0 0 0.001 0 0 0</pose>
+          <geometry><box><size>0.720 0.720 0.004</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient><diffuse>1 1 1 1</diffuse><specular>0.02 0.02 0.02 1</specular>
+            <pbr><metal><albedo_map>media/textures/aruco_101_bw.png</albedo_map><roughness>0.82</roughness><metalness>0.0</metalness></metal></pbr>
+          </material>
+        </visual>
+                <visual name="ring_n">
+          <pose>0 0.420 0.007 0 0 0</pose>
+          <geometry><box><size>0.840 0.035 0.006</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+                <visual name="ring_s">
+          <pose>0 -0.420 0.007 0 0 0</pose>
+          <geometry><box><size>0.840 0.035 0.006</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+                <visual name="ring_e">
+          <pose>0.420 0 0.007 0 0 0</pose>
+          <geometry><box><size>0.035 0.840 0.006</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+                <visual name="ring_w">
+          <pose>-0.420 0 0.007 0 0 0</pose>
+          <geometry><box><size>0.035 0.840 0.006</size></box></geometry>
+          <material>
+            <ambient>1 1 1 1</ambient>
+            <diffuse>1 1 1 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="probe_1_green_horizontal_small">
+      <static>true</static>
+      <pose>1.000 1.500 0 0 0 0.350000</pose>
+      <link name="link">
+                <visual name="ground_shadow">
+          <pose>0.130 0 0.008 0 0 0</pose>
+          <geometry><box><size>0.62 0.19 0.004</size></box></geometry>
+          <material>
+            <ambient>0.025 0.025 0.025 1</ambient>
+            <diffuse>0.035 0.035 0.035 1</diffuse>
+            <specular>0 0 0 1</specular>
+          </material>
+        </visual>
+                <collision name="wide_body_collision">
+          <pose>-0.110 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.086</radius><length>0.16</length></cylinder></geometry>
+        </collision>
+                <collision name="narrow_body_collision">
+          <pose>0.110 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.063</radius><length>0.28</length></cylinder></geometry>
+        </collision>
+                <collision name="cone_collision">
+          <pose>0.360 0 0.086 0 1.5707963 0</pose>
+          <geometry><cone><radius>0.063</radius><length>0.22</length></cone></geometry>
+        </collision>
+                <visual name="wide_green_rear_cylinder">
+          <pose>-0.110 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.086</radius><length>0.16</length></cylinder></geometry>
+          <material>
+            <ambient>0.02 0.40 0.075 1</ambient>
+            <diffuse>0.03 0.70 0.13 1</diffuse>
+            <specular>0.36 0.36 0.36 1</specular>
+          </material>
+        </visual>
+                <visual name="narrow_green_middle_cylinder">
+          <pose>0.110 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.063</radius><length>0.28</length></cylinder></geometry>
+          <material>
+            <ambient>0.02 0.40 0.075 1</ambient>
+            <diffuse>0.03 0.70 0.13 1</diffuse>
+            <specular>0.36 0.36 0.36 1</specular>
+          </material>
+        </visual>
+                <visual name="green_cone_front">
+          <pose>0.360 0 0.086 0 1.5707963 0</pose>
+          <geometry><cone><radius>0.063</radius><length>0.22</length></cone></geometry>
+          <material>
+            <ambient>0.02 0.40 0.075 1</ambient>
+            <diffuse>0.03 0.70 0.13 1</diffuse>
+            <specular>0.36 0.36 0.36 1</specular>
+          </material>
+        </visual>
+                <visual name="rear_dark_cap">
+          <pose>-0.196 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.088</radius><length>0.012</length></cylinder></geometry>
+          <material>
+            <ambient>0.015 0.020 0.015 1</ambient>
+            <diffuse>0.025 0.030 0.025 1</diffuse>
+            <specular>0.18 0.18 0.18 1</specular>
+          </material>
+        </visual>
+                <visual name="thin_light_band_1">
+          <pose>-0.020 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.066</radius><length>0.018</length></cylinder></geometry>
+          <material>
+            <ambient>0.78 0.90 0.80 1</ambient>
+            <diffuse>0.86 0.98 0.88 1</diffuse>
+            <specular>0.30 0.30 0.30 1</specular>
+          </material>
+        </visual>
+                <visual name="thin_light_band_2">
+          <pose>0.245 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.066</radius><length>0.018</length></cylinder></geometry>
+          <material>
+            <ambient>0.78 0.90 0.80 1</ambient>
+            <diffuse>0.86 0.98 0.88 1</diffuse>
+            <specular>0.30 0.30 0.30 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="probe_2_green_horizontal_small">
+      <static>true</static>
+      <pose>-1.200 0.800 0 0 0 -0.150000</pose>
+      <link name="link">
+                <visual name="ground_shadow">
+          <pose>0.130 0 0.008 0 0 0</pose>
+          <geometry><box><size>0.62 0.19 0.004</size></box></geometry>
+          <material>
+            <ambient>0.025 0.025 0.025 1</ambient>
+            <diffuse>0.035 0.035 0.035 1</diffuse>
+            <specular>0 0 0 1</specular>
+          </material>
+        </visual>
+                <collision name="wide_body_collision">
+          <pose>-0.110 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.086</radius><length>0.16</length></cylinder></geometry>
+        </collision>
+                <collision name="narrow_body_collision">
+          <pose>0.110 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.063</radius><length>0.28</length></cylinder></geometry>
+        </collision>
+                <collision name="cone_collision">
+          <pose>0.360 0 0.086 0 1.5707963 0</pose>
+          <geometry><cone><radius>0.063</radius><length>0.22</length></cone></geometry>
+        </collision>
+                <visual name="wide_green_rear_cylinder">
+          <pose>-0.110 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.086</radius><length>0.16</length></cylinder></geometry>
+          <material>
+            <ambient>0.02 0.40 0.075 1</ambient>
+            <diffuse>0.03 0.70 0.13 1</diffuse>
+            <specular>0.36 0.36 0.36 1</specular>
+          </material>
+        </visual>
+                <visual name="narrow_green_middle_cylinder">
+          <pose>0.110 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.063</radius><length>0.28</length></cylinder></geometry>
+          <material>
+            <ambient>0.02 0.40 0.075 1</ambient>
+            <diffuse>0.03 0.70 0.13 1</diffuse>
+            <specular>0.36 0.36 0.36 1</specular>
+          </material>
+        </visual>
+                <visual name="green_cone_front">
+          <pose>0.360 0 0.086 0 1.5707963 0</pose>
+          <geometry><cone><radius>0.063</radius><length>0.22</length></cone></geometry>
+          <material>
+            <ambient>0.02 0.40 0.075 1</ambient>
+            <diffuse>0.03 0.70 0.13 1</diffuse>
+            <specular>0.36 0.36 0.36 1</specular>
+          </material>
+        </visual>
+                <visual name="rear_dark_cap">
+          <pose>-0.196 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.088</radius><length>0.012</length></cylinder></geometry>
+          <material>
+            <ambient>0.015 0.020 0.015 1</ambient>
+            <diffuse>0.025 0.030 0.025 1</diffuse>
+            <specular>0.18 0.18 0.18 1</specular>
+          </material>
+        </visual>
+                <visual name="thin_light_band_1">
+          <pose>-0.020 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.066</radius><length>0.018</length></cylinder></geometry>
+          <material>
+            <ambient>0.78 0.90 0.80 1</ambient>
+            <diffuse>0.86 0.98 0.88 1</diffuse>
+            <specular>0.30 0.30 0.30 1</specular>
+          </material>
+        </visual>
+                <visual name="thin_light_band_2">
+          <pose>0.245 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.066</radius><length>0.018</length></cylinder></geometry>
+          <material>
+            <ambient>0.78 0.90 0.80 1</ambient>
+            <diffuse>0.86 0.98 0.88 1</diffuse>
+            <specular>0.30 0.30 0.30 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="probe_3_green_horizontal_small">
+      <static>true</static>
+      <pose>0.500 -2.000 0 0 0 1.050000</pose>
+      <link name="link">
+                <visual name="ground_shadow">
+          <pose>0.130 0 0.008 0 0 0</pose>
+          <geometry><box><size>0.62 0.19 0.004</size></box></geometry>
+          <material>
+            <ambient>0.025 0.025 0.025 1</ambient>
+            <diffuse>0.035 0.035 0.035 1</diffuse>
+            <specular>0 0 0 1</specular>
+          </material>
+        </visual>
+                <collision name="wide_body_collision">
+          <pose>-0.110 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.086</radius><length>0.16</length></cylinder></geometry>
+        </collision>
+                <collision name="narrow_body_collision">
+          <pose>0.110 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.063</radius><length>0.28</length></cylinder></geometry>
+        </collision>
+                <collision name="cone_collision">
+          <pose>0.360 0 0.086 0 1.5707963 0</pose>
+          <geometry><cone><radius>0.063</radius><length>0.22</length></cone></geometry>
+        </collision>
+                <visual name="wide_green_rear_cylinder">
+          <pose>-0.110 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.086</radius><length>0.16</length></cylinder></geometry>
+          <material>
+            <ambient>0.02 0.40 0.075 1</ambient>
+            <diffuse>0.03 0.70 0.13 1</diffuse>
+            <specular>0.36 0.36 0.36 1</specular>
+          </material>
+        </visual>
+                <visual name="narrow_green_middle_cylinder">
+          <pose>0.110 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.063</radius><length>0.28</length></cylinder></geometry>
+          <material>
+            <ambient>0.02 0.40 0.075 1</ambient>
+            <diffuse>0.03 0.70 0.13 1</diffuse>
+            <specular>0.36 0.36 0.36 1</specular>
+          </material>
+        </visual>
+                <visual name="green_cone_front">
+          <pose>0.360 0 0.086 0 1.5707963 0</pose>
+          <geometry><cone><radius>0.063</radius><length>0.22</length></cone></geometry>
+          <material>
+            <ambient>0.02 0.40 0.075 1</ambient>
+            <diffuse>0.03 0.70 0.13 1</diffuse>
+            <specular>0.36 0.36 0.36 1</specular>
+          </material>
+        </visual>
+                <visual name="rear_dark_cap">
+          <pose>-0.196 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.088</radius><length>0.012</length></cylinder></geometry>
+          <material>
+            <ambient>0.015 0.020 0.015 1</ambient>
+            <diffuse>0.025 0.030 0.025 1</diffuse>
+            <specular>0.18 0.18 0.18 1</specular>
+          </material>
+        </visual>
+                <visual name="thin_light_band_1">
+          <pose>-0.020 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.066</radius><length>0.018</length></cylinder></geometry>
+          <material>
+            <ambient>0.78 0.90 0.80 1</ambient>
+            <diffuse>0.86 0.98 0.88 1</diffuse>
+            <specular>0.30 0.30 0.30 1</specular>
+          </material>
+        </visual>
+                <visual name="thin_light_band_2">
+          <pose>0.245 0 0.086 0 1.5707963 0</pose>
+          <geometry><cylinder><radius>0.066</radius><length>0.018</length></cylinder></geometry>
+          <material>
+            <ambient>0.78 0.90 0.80 1</ambient>
+            <diffuse>0.86 0.98 0.88 1</diffuse>
+            <specular>0.30 0.30 0.30 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="mission_position_dots">
+      <static>true</static>
+      <link name="link">
+                <visual name="dot_probe1">
+          <pose>1.0 1.5 0.028 0 0 0</pose>
+          <geometry><box><size>0.18 0.18 0.006</size></box></geometry>
+          <material>
+            <ambient>0.04 0.45 0.08 1</ambient>
+            <diffuse>0.05 0.75 0.12 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+                <visual name="dot_probe2">
+          <pose>-1.2 0.8 0.028 0 0 0</pose>
+          <geometry><box><size>0.18 0.18 0.006</size></box></geometry>
+          <material>
+            <ambient>0.04 0.45 0.08 1</ambient>
+            <diffuse>0.05 0.75 0.12 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+                <visual name="dot_probe3">
+          <pose>0.5 -2.0 0.028 0 0 0</pose>
+          <geometry><box><size>0.18 0.18 0.006</size></box></geometry>
+          <material>
+            <ambient>0.04 0.45 0.08 1</ambient>
+            <diffuse>0.05 0.75 0.12 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="overhead_doc_camera_rig">
+      <static>true</static>
+      <pose>0 0 8.5 0 1.5707963 0</pose>
+      <link name="link">
+        <visual name="red_camera_dot"><geometry><sphere><radius>0.05</radius></sphere></geometry><material>
+            <ambient>0.9 0.05 0.05 1</ambient>
+            <diffuse>1.0 0.08 0.08 1</diffuse>
+            <specular>0.02 0.02 0.02 1</specular>
+          </material></visual>
+        <sensor name="overhead_camera" type="camera">
+          <always_on>1</always_on><update_rate>10</update_rate><topic>/overhead_camera/image</topic>
+          <camera><horizontal_fov>1.5708</horizontal_fov><image><width>1600</width><height>1600</height><format>R8G8B8</format></image><clip><near>0.1</near><far>30</far></clip></camera>
+        </sensor>
+      </link>
+    </model>
+
+  </world>
+</sdf>
